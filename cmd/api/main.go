@@ -1,18 +1,23 @@
 package main
 
 import (
+	"fmt"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
 )
 
-func test(w http.ResponseWriter, req *http.Request) {
-	w.Write([]byte("greetings from chi backend"))
+func health(w http.ResponseWriter, req *http.Request) {
+	w.WriteHeader(200)
+	w.Write([]byte("healthy"))
 }
 
 func main() {
 	r := chi.NewRouter()
-	r.Get("/", test)
+	r.Get("/health", health)
 
-	http.ListenAndServe(":3000", r)
+	err := http.ListenAndServe(":8080", r)
+	if err != nil {
+		fmt.Println(err)
+	}
 }
