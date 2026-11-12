@@ -105,6 +105,9 @@ Example: `go run .\cmd\scraper --sitesPath=./data.json`
 * `--db`: The connection string for the database. The program prioritizes this value over a value in `.env` file. That means you can pass this flag with a connection string while not having a .env file.
 Example: `go run .\cmd\scraper --db=postgres://user:password@localhost:PORT/db_name`
 
+* `--verbose`: Prints additional information about each processed site.
+Example: `go run .\cmd\scraper --verbose`
+
 ## License
 
 This project uses an *MIT* license. Read it [here](LICENSE)!
