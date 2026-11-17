@@ -1,6 +1,6 @@
 # asp-go (Web Scraper)
 
-A simple web scraper built in [Golang](https://go.dev/), focused on chilean sites. Parses the public HTML of each site and extracts useful information like tech stack, cdns and others.
+A simple web scraper built in [Golang](https://go.dev/), focused on chilean sites. Parses the public HTML of each site and extracts useful information like tech stack, cdns and others. The complete project includes a graphical user interface that interacts with the golang via a simple backend server.
 
 > [!NOTE]  
 > The project is currently under construction. Expect bugs, unfinished code and non-passing tests.
