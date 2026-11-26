@@ -5,6 +5,8 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+
+	"github.com/go-chi/chi/v5"
 )
 
 type DbStore struct {
@@ -24,8 +26,26 @@ func (s *DbStore) Sites(ctx context.Context) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		sites := s.Db.GetSites(ctx)
 
-		response := SiteResponse{
+		response := SitesResponse{
 			Sites: sites,
+		}
+
+		w.WriteHeader(200)
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(response)
+	}
+}
+
+// Handler para el router.
+// Devuelve un único sitio junto a sus datos:
+func (s *DbStore) Site(ctx context.Context) http.HandlerFunc {
+	return func(w http.ResponseWriter, req *http.Request) {
+		domain := chi.URLParam(req, "site")
+
+		site := s.Db.GetOneSite(ctx, domain)
+
+		response := SiteResponse{
+			Site: site,
 		}
 
 		w.WriteHeader(200)

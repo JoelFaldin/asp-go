@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -48,4 +49,21 @@ func (apiStore *ApiStore) GetSites(ctx context.Context) []SiteRow {
 	}
 
 	return rowSlice
+}
+
+// Obtiene los datos de un único sitio:
+func (apiStore *ApiStore) GetOneSite(ctx context.Context, domain string) SiteRow {
+	row := apiStore.conn.QueryRow(ctx, "SELECT id, domain, first_seen_at::text, last_scanned_at::text FROM sites WHERE domain LIKE '%' || $1 || '%'", domain)
+
+	var r SiteRow
+	err := row.Scan(&r.Id, &r.Domain, &r.First_seen_at, &r.Last_scanned_at)
+	if err != nil {
+		if strings.Contains(err.Error(), "no rows in result set") {
+			return SiteRow{}
+		} else {
+			log.Fatal(err)
+		}
+	}
+
+	return r
 }

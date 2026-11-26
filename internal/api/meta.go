@@ -2,6 +2,10 @@ package api
 
 import "asp-go/internal/storage"
 
-type SiteResponse struct {
+type SitesResponse struct {
 	Sites []storage.SiteRow `json:"sites"`
+}
+
+type SiteResponse struct {
+	Site storage.SiteRow `json:"site"`
 }

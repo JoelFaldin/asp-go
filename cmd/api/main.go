@@ -43,6 +43,7 @@ func main() {
 	r := chi.NewRouter()
 	r.Get("/health", api.Health)
 	r.Get("/api/sites", dbStore.Sites(ctx))
+	r.Get("/api/sites/{site}", dbStore.Site(ctx))
 
 	err = http.ListenAndServe(":8080", r)
 	if err != nil {
