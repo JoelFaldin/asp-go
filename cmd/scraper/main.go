@@ -61,7 +61,7 @@ func run(flags config.Flags, logHandler *logger.Logger) error {
 			return fmt.Errorf("connecting to db: %w", err)
 		}
 
-		store = storage.New(pool)
+		store = storage.NewPool(pool)
 	} else {
 		store = DiscardSaver{}
 	}

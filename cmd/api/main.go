@@ -1,22 +1,49 @@
 package main
 
 import (
+	"asp-go/internal/api"
+	"asp-go/internal/storage"
+	"context"
+	"errors"
 	"fmt"
+	"io/fs"
+	"log"
 	"net/http"
+	"os"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/jackc/pgx/v5"
+	"github.com/joho/godotenv"
 )
 
-func health(w http.ResponseWriter, req *http.Request) {
-	w.WriteHeader(200)
-	w.Write([]byte("healthy"))
-}
-
 func main() {
-	r := chi.NewRouter()
-	r.Get("/health", health)
+	// Contexto principal:
+	ctx := context.Background()
 
-	err := http.ListenAndServe(":8080", r)
+	// Inicializar godotenv:
+	err := godotenv.Load()
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		log.Fatalf("configuring env: %w", err)
+	}
+
+	// Inicializar la db:
+	cn, err := pgx.Connect(ctx, os.Getenv("DATABASE_URL"))
+	if err != nil {
+		log.Fatalf("Couldnt connect to postgres database: %v", err)
+	}
+
+	fmt.Println("Database connected!")
+
+	conn := storage.NewConn(cn)
+	dbStore := &api.DbStore{
+		Db: conn,
+	}
+
+	r := chi.NewRouter()
+	r.Get("/health", api.Health)
+	r.Get("/api/sites", dbStore.Sites(ctx))
+
+	err = http.ListenAndServe(":8080", r)
 	if err != nil {
 		fmt.Println(err)
 	}

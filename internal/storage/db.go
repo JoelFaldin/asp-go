@@ -12,7 +12,7 @@ type Store struct {
 }
 
 // Inicializa la db con un pool custom:
-func New(pool *pgxpool.Pool) *Store {
+func NewPool(pool *pgxpool.Pool) *Store {
 	return &Store{pool: pool}
 }
 
