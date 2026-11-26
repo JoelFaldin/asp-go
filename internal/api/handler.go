@@ -3,6 +3,7 @@ package api
 import (
 	"asp-go/internal/storage"
 	"context"
+	"encoding/json"
 	"net/http"
 )
 
@@ -21,6 +22,14 @@ func Health(w http.ResponseWriter, req *http.Request) {
 // Devuelve sitios guardados en la base de datos:
 func (s *DbStore) Sites(ctx context.Context) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
-		s.Db.GetSites(ctx)
+		sites := s.Db.GetSites(ctx)
+
+		response := SiteResponse{
+			Sites: sites,
+		}
+
+		w.WriteHeader(200)
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(response)
 	}
 }

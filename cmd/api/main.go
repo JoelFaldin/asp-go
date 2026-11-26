@@ -31,6 +31,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("Couldnt connect to postgres database: %v", err)
 	}
+	defer cn.Close(ctx)
 
 	fmt.Println("Database connected!")
 
