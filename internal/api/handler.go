@@ -24,7 +24,9 @@ func Health(w http.ResponseWriter, req *http.Request) {
 // Devuelve sitios guardados en la base de datos:
 func (s *DbStore) Sites(ctx context.Context) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
-		sites := s.Db.GetSites(ctx)
+		query := req.URL.Query().Get("q")
+
+		sites := s.Db.GetSites(ctx, query)
 
 		response := SitesResponse{
 			Sites: sites,

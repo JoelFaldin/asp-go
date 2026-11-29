@@ -26,8 +26,8 @@ func NewConn(conn *pgx.Conn) *ApiStore {
 }
 
 // Obtiene una lista de sitios de la db:
-func (apiStore *ApiStore) GetSites(ctx context.Context) []SiteRow {
-	rows, err := apiStore.conn.Query(ctx, "SELECT id, domain, first_seen_at::text, last_scanned_at::text FROM sites")
+func (apiStore *ApiStore) GetSites(ctx context.Context, query string) []SiteRow {
+	rows, err := apiStore.conn.Query(ctx, "SELECT id, domain, first_seen_at::text, last_scanned_at::text FROM sites WHERE domain LIKE '%' || $1 || '%'", query)
 	if err != nil {
 		fmt.Println(err)
 	}
