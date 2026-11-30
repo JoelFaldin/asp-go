@@ -55,3 +55,19 @@ func (s *DbStore) Site(ctx context.Context) http.HandlerFunc {
 		json.NewEncoder(w).Encode(response)
 	}
 }
+
+// Handler para el router.
+// Devuelve stats generales de los escaneos:
+func (s *DbStore) OverView(ctx context.Context) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		totalSites := s.Db.GetTotalSites(ctx)
+
+		response := OverviewResponse{
+			Total: totalSites,
+		}
+
+		w.WriteHeader(200)
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(response)
+	}
+}

@@ -9,3 +9,7 @@ type SitesResponse struct {
 type SiteResponse struct {
 	Site storage.SiteRow `json:"site"`
 }
+
+type OverviewResponse struct {
+	Total int `json:"total"`
+}

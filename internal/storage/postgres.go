@@ -67,3 +67,16 @@ func (apiStore *ApiStore) GetOneSite(ctx context.Context, domain string) SiteRow
 
 	return r
 }
+
+// Obtiene el total de sitios guardados:
+func (apiStore *ApiStore) GetTotalSites(ctx context.Context) int {
+	total := apiStore.conn.QueryRow(ctx, "SELECT COUNT(*) FROM sites")
+
+	var r int
+	err := total.Scan(&r)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	return r
+}
