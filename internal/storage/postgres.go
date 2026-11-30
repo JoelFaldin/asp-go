@@ -80,3 +80,29 @@ func (apiStore *ApiStore) GetTotalSites(ctx context.Context) int {
 
 	return r
 }
+
+// Obtiene el total de escaneos:
+func (apiStore *ApiStore) GetTotalScans(ctx context.Context) int {
+	total := apiStore.conn.QueryRow(ctx, "SELECT COUNT(*) FROM scans")
+
+	var r int
+	err := total.Scan(&r)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	return r
+}
+
+// Obtiene escaneos con status_code distinto a 200:
+func (apiStore *ApiStore) GetFailedScans(ctx context.Context) int {
+	count := apiStore.conn.QueryRow(ctx, "SELECT COUNT(*) FROM scans WHERE status_code IS DISTINCT FROM 200")
+
+	var r int
+	err := count.Scan(&r)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	return r
+}

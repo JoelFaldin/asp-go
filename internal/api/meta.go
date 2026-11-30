@@ -11,5 +11,7 @@ type SiteResponse struct {
 }
 
 type OverviewResponse struct {
-	Total int `json:"total"`
+	TotalSites  int     `json:"totalSites"`
+	TotalScans  int     `json:"totalScans"`
+	SuccessRate float32 `json:"successRate"`
 }

@@ -61,9 +61,15 @@ func (s *DbStore) Site(ctx context.Context) http.HandlerFunc {
 func (s *DbStore) OverView(ctx context.Context) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		totalSites := s.Db.GetTotalSites(ctx)
+		totalScans := s.Db.GetTotalScans(ctx)
+		failedScans := s.Db.GetFailedScans(ctx)
+
+		successRate := 100 - (float32(failedScans)*100)/float32(totalScans)
 
 		response := OverviewResponse{
-			Total: totalSites,
+			TotalSites:  totalSites,
+			TotalScans:  totalScans,
+			SuccessRate: successRate,
 		}
 
 		w.WriteHeader(200)
