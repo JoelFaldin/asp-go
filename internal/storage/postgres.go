@@ -106,3 +106,43 @@ func (apiStore *ApiStore) GetFailedScans(ctx context.Context) int {
 
 	return r
 }
+
+type TechRanking struct {
+	Name  string
+	Total int
+}
+
+// Obtiene las tecnologías más usadas de la tabla scans:
+func (apiStore *ApiStore) GetTechnologies(ctx context.Context) []TechRanking {
+	rows, err := apiStore.conn.Query(ctx, `
+		SELECT DISTINCT
+			elem ->> 'name' as tech_name,
+			COUNT(*) AS total
+		FROM scans,
+			jsonb_array_elements(detections) AS elem
+		WHERE elem ->> 'name' IS NOT NULL
+		GROUP BY elem ->> 'name'
+		ORDER BY total DESC, tech_name ASC
+		LIMIT 3
+		`)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer rows.Close()
+
+	var total []TechRanking
+	for rows.Next() {
+		var item TechRanking
+		if err = rows.Scan(&item.Name, &item.Total); err != nil {
+			log.Fatal(err)
+		}
+
+		total = append(total, item)
+	}
+
+	if err = rows.Err(); err != nil {
+		log.Fatal(err)
+	}
+
+	return total
+}

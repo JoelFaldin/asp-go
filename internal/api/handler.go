@@ -4,6 +4,7 @@ import (
 	"asp-go/internal/storage"
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
@@ -75,5 +76,16 @@ func (s *DbStore) OverView(ctx context.Context) http.HandlerFunc {
 		w.WriteHeader(200)
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(response)
+	}
+}
+
+// Handler para el router.
+// Procesa las tecnologías de la tabla scans:
+func (s *DbStore) Technologies(ctx context.Context) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		rankings := s.Db.GetTechnologies(ctx)
+		fmt.Println(rankings)
+
+		w.WriteHeader(200)
 	}
 }

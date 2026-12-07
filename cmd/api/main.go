@@ -45,6 +45,7 @@ func main() {
 	r.Get("/api/sites", dbStore.Sites(ctx))
 	r.Get("/api/sites/{site}", dbStore.Site(ctx))
 	r.Get("/api/stats/overview", dbStore.OverView(ctx))
+	r.Get("/api/stats/technologies", dbStore.Technologies(ctx))
 
 	err = http.ListenAndServe(":8080", r)
 	if err != nil {
