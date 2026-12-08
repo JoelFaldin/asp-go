@@ -23,19 +23,19 @@ func main() {
 	// Inicializar godotenv:
 	err := godotenv.Load()
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		log.Fatalf("configuring env: %w", err)
+		log.Fatal("configuring env: ", err)
 	}
 
 	// Inicializar la db:
 	pool, err := pgxpool.New(ctx, os.Getenv("DATABASE_URL"))
 	if err != nil {
-		log.Fatalf("Couldnt connect to postgres database: %v", err)
+		log.Fatal("Couldnt connect to postgres database:", err)
 	}
 	defer pool.Close()
 
 	err = pool.Ping(ctx)
 	if err != nil {
-		log.Fatalf("connecting to db: %w", err)
+		log.Fatal("connecting to db:", err)
 	}
 
 	fmt.Println("Database connected!")
