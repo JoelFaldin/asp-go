@@ -66,43 +66,30 @@ func (apiStore *ApiStore) GetOneSite(ctx context.Context, domain string) (SiteRo
 	return r, nil
 }
 
-// Obtiene el total de sitios guardados:
-func (apiStore *ApiStore) GetTotalSites(ctx context.Context) (int, error) {
-	total := apiStore.pool.QueryRow(ctx, "SELECT COUNT(*) FROM sites")
-
-	var r int
-	err := total.Scan(&r)
-	if err != nil {
-		return 0, err
-	}
-
-	return r, nil
+type StatusCount struct {
+	TotalSites  int64
+	TotalScans  int64
+	FailedScans int64
 }
 
-// Obtiene el total de escaneos:
-func (apiStore *ApiStore) GetTotalScans(ctx context.Context) (int, error) {
-	total := apiStore.pool.QueryRow(ctx, "SELECT COUNT(*) FROM scans")
+// Obtiene total de sitios guardados, total de escaneos y total de escaneos con status_code != 200:
+func (apiStore *ApiStore) GetOverview(ctx context.Context) (StatusCount, error) {
+	res := apiStore.pool.QueryRow(ctx, `
+		SELECT
+			(SELECT COUNT(*) FROM sites) AS total_sites,
+			COUNT(*) AS total_scans,
+			COUNT(*) FILTER (WHERE status_code IS DISTINCT FROM 200) AS failed_scans
+		FROM scans;
+	`)
 
-	var r int
-	err := total.Scan(&r)
+	var total_sites, total_scans, failed_scans int64
+	err := res.Scan(&total_sites, &total_scans, &failed_scans)
 	if err != nil {
-		return 0, err
+		return StatusCount{}, err
 	}
 
-	return r, nil
-}
+	return StatusCount{TotalSites: total_sites, TotalScans: total_scans, FailedScans: failed_scans}, nil
 
-// Obtiene escaneos con status_code distinto a 200:
-func (apiStore *ApiStore) GetFailedScans(ctx context.Context) (int, error) {
-	count := apiStore.pool.QueryRow(ctx, "SELECT COUNT(*) FROM scans WHERE status_code IS DISTINCT FROM 200")
-
-	var r int
-	err := count.Scan(&r)
-	if err != nil {
-		return 0, err
-	}
-
-	return r, nil
 }
 
 type TechRanking struct {

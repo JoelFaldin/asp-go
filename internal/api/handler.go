@@ -72,24 +72,13 @@ func (s *DbStore) Site(ctx context.Context) http.HandlerFunc {
 // Devuelve stats generales de los escaneos:
 func (s *DbStore) OverView(ctx context.Context) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		totalSites, sitesErr := s.Db.GetTotalSites(ctx)
-		totalScans, scansErr := s.Db.GetTotalScans(ctx)
-		failedScans, failedErr := s.Db.GetFailedScans(ctx)
-
-		if sitesErr != nil {
-			WriteErrorResponse(w, 500, sitesErr)
-			return
-		}
-		if scansErr != nil {
-			WriteErrorResponse(w, 500, scansErr)
-			return
-		}
-		if failedErr != nil {
-			WriteErrorResponse(w, 500, failedErr)
+		statusCount, err := s.Db.GetOverview(ctx)
+		if err != nil {
+			WriteErrorResponse(w, 500, err)
 			return
 		}
 
-		if totalScans == 0 {
+		if statusCount.TotalScans == 0 {
 			response := OverviewResponse{
 				Overview: OverviewData{
 					TotalSites:  0,
@@ -102,12 +91,12 @@ func (s *DbStore) OverView(ctx context.Context) http.HandlerFunc {
 			return
 		}
 
-		successRate := 100 - (float32(failedScans)*100)/float32(totalScans)
+		successRate := 100 - (float32(statusCount.FailedScans)*100)/float32(statusCount.TotalScans)
 
 		response := OverviewResponse{
 			Overview: OverviewData{
-				TotalSites:  totalSites,
-				TotalScans:  totalScans,
+				TotalSites:  int(statusCount.TotalSites),
+				TotalScans:  int(statusCount.TotalScans),
 				SuccessRate: successRate,
 			},
 		}
