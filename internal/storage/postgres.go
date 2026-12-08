@@ -2,7 +2,6 @@ package storage
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"strings"
 
@@ -29,7 +28,7 @@ func NewApiStore(pool *pgxpool.Pool) *ApiStore {
 func (apiStore *ApiStore) GetSites(ctx context.Context, query string) []SiteRow {
 	rows, err := apiStore.pool.Query(ctx, "SELECT id, domain, first_seen_at::text, last_scanned_at::text FROM sites WHERE domain LIKE '%' || $1 || '%'", query)
 	if err != nil {
-		fmt.Println(err)
+		log.Fatal(err)
 	}
 	defer rows.Close()
 

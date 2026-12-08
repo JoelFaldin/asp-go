@@ -47,9 +47,7 @@ func (s *Store) SaveScan(ctx context.Context, sc Scan) error {
 	// Revisar el slice detections:
 	var dt []detector.Detection
 	if sc.Detections == nil {
-		dt = []detector.Detection{
-			{Category: "framework", TechName: "Next.js", Sources: []string{"Header", "Body"}},
-		}
+		dt = []detector.Detection{}
 	} else {
 		dt = sc.Detections
 	}

@@ -40,9 +40,9 @@ func main() {
 
 	fmt.Println("Database connected!")
 
-	conn := storage.NewApiStore(pool)
+	apiStore := storage.NewApiStore(pool)
 	dbStore := &api.DbStore{
-		Db: conn,
+		Db: apiStore,
 	}
 
 	r := chi.NewRouter()

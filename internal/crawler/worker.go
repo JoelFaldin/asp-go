@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"strings"
 	"time"
 )
 
@@ -20,15 +21,31 @@ func worker(ctx context.Context, timeout time.Duration, id int, jobs <-chan conf
 			break
 		}
 
+		// Parsea la URL y revisa si su host es válido:
+		parsedURL, err := url.Parse(site.URL)
+		if err != nil {
+			logHandler.Error(err)
+			summary.IncrementFailures()
+			continue
+		}
+		host := strings.ToLower(parsedURL.Hostname())
+
+		if host == "" {
+			logHandler.Error(fmt.Errorf("invalid host entry: %s", site.URL))
+			summary.IncrementFailures()
+			continue
+		}
+
+		waitErr := limiter.Wait(ctx, host)
+
 		startReq := time.Now()
 
-		err := limiter.Wait(ctx, site.URL)
-		if err != nil {
-			if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		if waitErr != nil {
+			if errors.Is(waitErr, context.Canceled) || errors.Is(waitErr, context.DeadlineExceeded) {
 				return
 			}
 
-			logHandler.Error(err)
+			logHandler.Error(waitErr)
 			summary.IncrementFailures()
 			continue
 		}
@@ -45,17 +62,10 @@ func worker(ctx context.Context, timeout time.Duration, id int, jobs <-chan conf
 				return
 			}
 
-			// Guardar datos del fallo en la db:
-			parsedURL, error := url.Parse(site.URL)
-			if error != nil {
-				logHandler.Error(error)
-				return
-			}
 			scan := storage.Scan{
 				StatusCode: nil,
-				Title:      &parsedURL.Host,
 				Detections: nil,
-				HostName:   site.URL,
+				HostName:   host,
 			}
 
 			results <- scan
@@ -67,17 +77,11 @@ func worker(ctx context.Context, timeout time.Duration, id int, jobs <-chan conf
 
 		res := detector.Detect(r)
 
-		// Guardar resultados en la base de datos:
-		parsedURL, err := url.Parse(r.URL)
-		if err != nil {
-			logHandler.Error(err)
-			return
-		}
 		scan := storage.Scan{
 			StatusCode: &r.StatusCode,
 			Title:      &res.Title,
 			Detections: res.Detections,
-			HostName:   parsedURL.String(),
+			HostName:   host,
 		}
 
 		results <- scan

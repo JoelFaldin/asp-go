@@ -2,7 +2,6 @@ package crawler
 
 import (
 	"context"
-	"net/url"
 	"sync"
 
 	"golang.org/x/time/rate"
@@ -19,14 +18,7 @@ func NewLimiters() *Limiter {
 	}
 }
 
-func (l *Limiter) Wait(ctx context.Context, rawURL string) error {
-	parsedURL, err := url.Parse(rawURL)
-	if err != nil {
-		return err
-	}
-
-	host := parsedURL.Hostname()
-
+func (l *Limiter) Wait(ctx context.Context, host string) error {
 	entry := l.getLimiter(host)
 	return entry.Wait(ctx)
 }
