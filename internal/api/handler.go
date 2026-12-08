@@ -21,7 +21,11 @@ type OverviewData struct {
 // Handler para el router.
 // Devuelve "healthy" si el servidor está corriendo:
 func Health(w http.ResponseWriter, req *http.Request) {
-	WriteResponse(w, 200, []byte("healthy"))
+	response := HealthResponse{
+		Status: "healthy",
+	}
+
+	WriteResponse(w, 200, response)
 }
 
 // Handler para el router.
@@ -30,7 +34,11 @@ func (s *DbStore) Sites(ctx context.Context) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		query := req.URL.Query().Get("q")
 
-		sites := s.Db.GetSites(ctx, query)
+		sites, err := s.Db.GetSites(ctx, query)
+		if err != nil {
+			WriteErrorResponse(w, 500, err)
+			return
+		}
 
 		response := SitesResponse{
 			Sites: sites,
@@ -46,7 +54,11 @@ func (s *DbStore) Site(ctx context.Context) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		domain := chi.URLParam(req, "site")
 
-		site := s.Db.GetOneSite(ctx, domain)
+		site, err := s.Db.GetOneSite(ctx, domain)
+		if err != nil {
+			WriteErrorResponse(w, 500, err)
+			return
+		}
 
 		response := SiteResponse{
 			Site: site,
@@ -60,9 +72,35 @@ func (s *DbStore) Site(ctx context.Context) http.HandlerFunc {
 // Devuelve stats generales de los escaneos:
 func (s *DbStore) OverView(ctx context.Context) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		totalSites := s.Db.GetTotalSites(ctx)
-		totalScans := s.Db.GetTotalScans(ctx)
-		failedScans := s.Db.GetFailedScans(ctx)
+		totalSites, sitesErr := s.Db.GetTotalSites(ctx)
+		totalScans, scansErr := s.Db.GetTotalScans(ctx)
+		failedScans, failedErr := s.Db.GetFailedScans(ctx)
+
+		if sitesErr != nil {
+			WriteErrorResponse(w, 500, sitesErr)
+			return
+		}
+		if scansErr != nil {
+			WriteErrorResponse(w, 500, scansErr)
+			return
+		}
+		if failedErr != nil {
+			WriteErrorResponse(w, 500, failedErr)
+			return
+		}
+
+		if totalScans == 0 {
+			response := OverviewResponse{
+				Overview: OverviewData{
+					TotalSites:  0,
+					TotalScans:  0,
+					SuccessRate: 0,
+				},
+			}
+
+			WriteResponse(w, 200, response)
+			return
+		}
 
 		successRate := 100 - (float32(failedScans)*100)/float32(totalScans)
 
@@ -82,7 +120,11 @@ func (s *DbStore) OverView(ctx context.Context) http.HandlerFunc {
 // Procesa las tecnologías de la tabla scans:
 func (s *DbStore) Technologies(ctx context.Context) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		rankings := s.Db.GetTechnologies(ctx)
+		rankings, err := s.Db.GetTechnologies(ctx)
+		if err != nil {
+			WriteErrorResponse(w, 500, err)
+			return
+		}
 
 		response := TechnologiesResponse{
 			Technologies: rankings,

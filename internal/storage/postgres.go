@@ -2,7 +2,6 @@ package storage
 
 import (
 	"context"
-	"log"
 	"strings"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -25,10 +24,10 @@ func NewApiStore(pool *pgxpool.Pool) *ApiStore {
 }
 
 // Obtiene una lista de sitios de la db:
-func (apiStore *ApiStore) GetSites(ctx context.Context, query string) []SiteRow {
+func (apiStore *ApiStore) GetSites(ctx context.Context, query string) ([]SiteRow, error) {
 	rows, err := apiStore.pool.Query(ctx, "SELECT id, domain, first_seen_at::text, last_scanned_at::text FROM sites WHERE domain LIKE '%' || $1 || '%'", query)
 	if err != nil {
-		log.Fatal(err)
+		return nil, err
 	}
 	defer rows.Close()
 
@@ -37,73 +36,73 @@ func (apiStore *ApiStore) GetSites(ctx context.Context, query string) []SiteRow 
 		var r SiteRow
 		err := rows.Scan(&r.Id, &r.Domain, &r.First_seen_at, &r.Last_scanned_at)
 		if err != nil {
-			log.Fatal(err)
+			return nil, err
 		}
 
 		rowSlice = append(rowSlice, r)
 	}
 
 	if err := rows.Err(); err != nil {
-		log.Fatal(err)
+		return nil, err
 	}
 
-	return rowSlice
+	return rowSlice, nil
 }
 
 // Obtiene los datos de un único sitio:
-func (apiStore *ApiStore) GetOneSite(ctx context.Context, domain string) SiteRow {
+func (apiStore *ApiStore) GetOneSite(ctx context.Context, domain string) (SiteRow, error) {
 	row := apiStore.pool.QueryRow(ctx, "SELECT id, domain, first_seen_at::text, last_scanned_at::text FROM sites WHERE domain LIKE '%' || $1 || '%'", domain)
 
 	var r SiteRow
 	err := row.Scan(&r.Id, &r.Domain, &r.First_seen_at, &r.Last_scanned_at)
 	if err != nil {
 		if strings.Contains(err.Error(), "no rows in result set") {
-			return SiteRow{}
+			return SiteRow{}, nil
 		} else {
-			log.Fatal(err)
+			return SiteRow{}, err
 		}
 	}
 
-	return r
+	return r, nil
 }
 
 // Obtiene el total de sitios guardados:
-func (apiStore *ApiStore) GetTotalSites(ctx context.Context) int {
+func (apiStore *ApiStore) GetTotalSites(ctx context.Context) (int, error) {
 	total := apiStore.pool.QueryRow(ctx, "SELECT COUNT(*) FROM sites")
 
 	var r int
 	err := total.Scan(&r)
 	if err != nil {
-		log.Fatal(err)
+		return 0, err
 	}
 
-	return r
+	return r, nil
 }
 
 // Obtiene el total de escaneos:
-func (apiStore *ApiStore) GetTotalScans(ctx context.Context) int {
+func (apiStore *ApiStore) GetTotalScans(ctx context.Context) (int, error) {
 	total := apiStore.pool.QueryRow(ctx, "SELECT COUNT(*) FROM scans")
 
 	var r int
 	err := total.Scan(&r)
 	if err != nil {
-		log.Fatal(err)
+		return 0, err
 	}
 
-	return r
+	return r, nil
 }
 
 // Obtiene escaneos con status_code distinto a 200:
-func (apiStore *ApiStore) GetFailedScans(ctx context.Context) int {
+func (apiStore *ApiStore) GetFailedScans(ctx context.Context) (int, error) {
 	count := apiStore.pool.QueryRow(ctx, "SELECT COUNT(*) FROM scans WHERE status_code IS DISTINCT FROM 200")
 
 	var r int
 	err := count.Scan(&r)
 	if err != nil {
-		log.Fatal(err)
+		return 0, err
 	}
 
-	return r
+	return r, nil
 }
 
 type TechRanking struct {
@@ -112,7 +111,7 @@ type TechRanking struct {
 }
 
 // Obtiene las tecnologías más usadas de la tabla scans:
-func (apiStore *ApiStore) GetTechnologies(ctx context.Context) []TechRanking {
+func (apiStore *ApiStore) GetTechnologies(ctx context.Context) ([]TechRanking, error) {
 	rows, err := apiStore.pool.Query(ctx, `
 		SELECT DISTINCT
 			elem ->> 'name' as tech_name,
@@ -125,7 +124,7 @@ func (apiStore *ApiStore) GetTechnologies(ctx context.Context) []TechRanking {
 		LIMIT 3
 		`)
 	if err != nil {
-		log.Fatal(err)
+		return nil, err
 	}
 	defer rows.Close()
 
@@ -133,15 +132,15 @@ func (apiStore *ApiStore) GetTechnologies(ctx context.Context) []TechRanking {
 	for rows.Next() {
 		var item TechRanking
 		if err = rows.Scan(&item.Name, &item.Total); err != nil {
-			log.Fatal(err)
+			return nil, err
 		}
 
 		total = append(total, item)
 	}
 
 	if err = rows.Err(); err != nil {
-		log.Fatal(err)
+		return nil, err
 	}
 
-	return total
+	return total, nil
 }
