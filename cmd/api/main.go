@@ -47,10 +47,10 @@ func main() {
 
 	r := chi.NewRouter()
 	r.Get("/health", api.Health)
-	r.Get("/api/sites", dbStore.Sites(ctx))
-	r.Get("/api/sites/{site}", dbStore.Site(ctx))
-	r.Get("/api/stats/overview", dbStore.OverView(ctx))
-	r.Get("/api/stats/technologies", dbStore.Technologies(ctx))
+	r.Get("/api/sites", dbStore.Sites())
+	r.Get("/api/sites/{site}", dbStore.Site())
+	r.Get("/api/stats/overview", dbStore.OverView())
+	r.Get("/api/stats/technologies", dbStore.Technologies())
 
 	err = http.ListenAndServe(":8080", r)
 	if err != nil {

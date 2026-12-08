@@ -12,10 +12,10 @@ type ApiStore struct {
 }
 
 type SiteRow struct {
-	Id              int
-	Domain          string
-	First_seen_at   string
-	Last_scanned_at string
+	Id              int    `json:"id"`
+	Domain          string `json:"domain"`
+	First_seen_at   string `json:"firstSeenAt"`
+	Last_scanned_at string `json:"lastScannedAt"`
 }
 
 // Inicializa la db para la api:

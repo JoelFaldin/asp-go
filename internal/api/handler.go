@@ -2,7 +2,6 @@ package api
 
 import (
 	"asp-go/internal/storage"
-	"context"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
@@ -30,8 +29,10 @@ func Health(w http.ResponseWriter, req *http.Request) {
 
 // Handler para el router.
 // Devuelve sitios guardados en la base de datos:
-func (s *DbStore) Sites(ctx context.Context) http.HandlerFunc {
+func (s *DbStore) Sites() http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
+		ctx := req.Context()
+
 		query := req.URL.Query().Get("q")
 
 		sites, err := s.Db.GetSites(ctx, query)
@@ -50,8 +51,10 @@ func (s *DbStore) Sites(ctx context.Context) http.HandlerFunc {
 
 // Handler para el router.
 // Devuelve un único sitio junto a sus datos:
-func (s *DbStore) Site(ctx context.Context) http.HandlerFunc {
+func (s *DbStore) Site() http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
+		ctx := req.Context()
+
 		domain := chi.URLParam(req, "site")
 
 		site, err := s.Db.GetOneSite(ctx, domain)
@@ -70,8 +73,10 @@ func (s *DbStore) Site(ctx context.Context) http.HandlerFunc {
 
 // Handler para el router.
 // Devuelve stats generales de los escaneos:
-func (s *DbStore) OverView(ctx context.Context) http.HandlerFunc {
+func (s *DbStore) OverView() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+
 		statusCount, err := s.Db.GetOverview(ctx)
 		if err != nil {
 			WriteErrorResponse(w, 500, err)
@@ -107,8 +112,10 @@ func (s *DbStore) OverView(ctx context.Context) http.HandlerFunc {
 
 // Handler para el router.
 // Procesa las tecnologías de la tabla scans:
-func (s *DbStore) Technologies(ctx context.Context) http.HandlerFunc {
+func (s *DbStore) Technologies() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+
 		rankings, err := s.Db.GetTechnologies(ctx)
 		if err != nil {
 			WriteErrorResponse(w, 500, err)
