@@ -11,7 +11,9 @@ type SiteResponse struct {
 }
 
 type OverviewResponse struct {
-	TotalSites  int     `json:"totalSites"`
-	TotalScans  int     `json:"totalScans"`
-	SuccessRate float32 `json:"successRate"`
+	Overview OverviewData `json:"overview"`
+}
+
+type TechnologiesResponse struct {
+	Technologies []storage.TechRanking `json:"technologies"`
 }

@@ -107,8 +107,8 @@ func (apiStore *ApiStore) GetFailedScans(ctx context.Context) int {
 }
 
 type TechRanking struct {
-	Name  string
-	Total int
+	Name  string `json:"name"`
+	Total int    `json:"total"`
 }
 
 // Obtiene las tecnologías más usadas de la tabla scans:
