@@ -12,7 +12,7 @@ import (
 	"os"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/joho/godotenv"
 )
 
@@ -27,15 +27,20 @@ func main() {
 	}
 
 	// Inicializar la db:
-	cn, err := pgx.Connect(ctx, os.Getenv("DATABASE_URL"))
+	pool, err := pgxpool.New(ctx, os.Getenv("DATABASE_URL"))
 	if err != nil {
 		log.Fatalf("Couldnt connect to postgres database: %v", err)
 	}
-	defer cn.Close(ctx)
+	defer pool.Close()
+
+	err = pool.Ping(ctx)
+	if err != nil {
+		log.Fatalf("connecting to db: %w", err)
+	}
 
 	fmt.Println("Database connected!")
 
-	conn := storage.NewConn(cn)
+	conn := storage.NewApiStore(pool)
 	dbStore := &api.DbStore{
 		Db: conn,
 	}
