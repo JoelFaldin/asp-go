@@ -1,42 +1,51 @@
 # web
 
-This template should help get you started developing with Vue 3 in Vite.
+El frontend de asp-go. Es una app hecha con **Vue 3 + TypeScript**, estilada con **Tailwind** y empaquetada con **Vite**. Habla con la API en Go y nada más.
 
-## Recommended IDE Setup
-
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+## Cómo levantarlo
 
 ```sh
-pnpm install
+pnpm install   # solo la primera vez
+pnpm dev       # http://localhost:5173
 ```
 
-### Compile and Hot-Reload for Development
+Otros comandos que vas a usar: `pnpm build` (compila y revisa tipos), `pnpm lint` y `pnpm format`.
 
-```sh
-pnpm dev
+## La idea en una frase
+
+Cada cosa vive en un solo lugar, y cada capa solo le habla a la de al lado:
+
+```
+página  →  api  →  backend (Go)
 ```
 
-### Type-Check, Compile and Minify for Production
+Una página pide datos a través de `api/`, y `api/` es la única que sabe cómo hablar con el servidor.
 
-```sh
-pnpm build
-```
+## Qué hay en `src/`
+
+| Carpeta | Para qué sirve |
+|---|---|
+| `pages/` | Una pantalla por archivo. Cada una corresponde a una ruta. |
+| `router/` | Define qué URL muestra qué página. Todas se cargan "bajo demanda" para que la app abra rápido. |
+| `assets/` | Imágenes, fuentes y el CSS global (aquí entra Tailwind). |
+| `main.ts` | El punto de entrada: arranca Vue y conecta el router. |
+
+Y a medida que el proyecto las necesite, aparecen estas:
+
+| Carpeta | Cuándo aparece |
+|---|---|
+| `api/` | Con el primer endpoint. Aquí vive el cliente HTTP y los tipos de lo que responde el backend. |
+| `components/` | Con la primera pieza reutilizable (una Card, una Table, un Badge). |
+| `lib/` | Con el primer helper suelto, como formatear una fecha. |
+
+No creamos carpetas vacías "por si acaso". Una carpeta existe cuando tiene algo adentro.
+
+## Reglas simples
+
+- **Los componentes no llaman a la API directamente.** Siempre pasan por `api/`.
+- **Todo está tipado.** Lo que devuelve el backend tiene su tipo en TypeScript. Nada de `any`.
+- **Solo Tailwind.** Sin Bootstrap ni librerías de componentes. Si necesitas un botón, se construye una vez en `components/` y se reutiliza.
+- **Componentes con `<script setup lang="ts">`**, sin la sintaxis antigua de Vue (Options API).
+- **Sin URLs ni claves escritas en el código.** Van en variables de entorno que empiezan con `VITE_`.
+
+
