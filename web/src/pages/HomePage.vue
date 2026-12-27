@@ -2,6 +2,6 @@
 
 <template>
   <main>
-    <h1>asp-go</h1>
+    <h1>asp-go: first commit</h1>
   </main>
 </template>
