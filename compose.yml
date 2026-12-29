@@ -21,6 +21,13 @@ services:
       - postgres
     volumes:
       - ./:/app
+    environment:
+      - dry-run=${DRY-RUN:-}
+      - workers=${WORKERS:-}
+      - timeout=${TIMEOUT:-}
+      - sitesPath=${SITES-PATH:-}
+      - db=${DB=:-}
+      - verbose=${VERBOSE:-}
 
 volumes:
  pgdata:
