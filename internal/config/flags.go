@@ -2,6 +2,8 @@ package config
 
 import (
 	"flag"
+	"os"
+	"strconv"
 	"time"
 )
 
@@ -24,6 +26,39 @@ func ParseFlags() Flags {
 	verbose := flag.Bool("verbose", false, "prints to the console detailed information about each operation")
 	flag.Parse()
 
+	// Parsear las flags desde el .env para que tomen preferencia sobre los argumentos de la cli:
+	if envDry := os.Getenv("DRY_RUN"); envDry != "" {
+		if b, err := parseBool(envDry); err == nil {
+			*dryRun = b
+		}
+	}
+
+	if envWorkers := os.Getenv("WORKERS"); envWorkers != "" {
+		if n, err := strconv.Atoi(envWorkers); err == nil {
+			*workers = n
+		}
+	}
+
+	if envTimeout := os.Getenv("TIMEOUT"); envTimeout != "" {
+		if secs, err := strconv.Atoi(envTimeout); err == nil && secs > 0 {
+			*timeout = time.Duration(secs) * time.Second
+		}
+	}
+
+	if envSites := os.Getenv("SITES_PATH"); envSites != "" {
+		*sitesPath = envSites
+	}
+
+	if envDb := os.Getenv("DB"); envDb != "" {
+		*db = envDb
+	}
+
+	if envVerbose := os.Getenv("VERBOSE"); envVerbose != "" {
+		if b, err := strconv.ParseBool(envVerbose); err == nil {
+			*verbose = b
+		}
+	}
+
 	flags := Flags{
 		DryRun:    *dryRun,
 		Workers:   *workers,
@@ -34,4 +69,8 @@ func ParseFlags() Flags {
 	}
 
 	return flags
+}
+
+func parseBool(s string) (bool, error) {
+	return strconv.ParseBool(s)
 }
