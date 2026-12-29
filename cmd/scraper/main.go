@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"log"
 	"os"
 	"os/signal"
 	"time"
@@ -24,6 +25,12 @@ func (DiscardSaver) SaveScan(ctx context.Context, sc storage.Scan) error {
 }
 
 func main() {
+	// Inicializar godotenv:
+	err := godotenv.Load()
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		log.Fatal(err)
+	}
+
 	// Parsear flags:
 	flags := config.ParseFlags()
 
@@ -39,12 +46,6 @@ func run(flags config.Flags, logHandler *logger.Logger) error {
 	// Inicializar un contexto para las operaciones:
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-
-	// Inicializar godotenv:
-	err := godotenv.Load()
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return fmt.Errorf("configuring env: %w", err)
-	}
 
 	// Inicializar la db (solo si dryRun no está habilitado):
 	var store crawler.Saver

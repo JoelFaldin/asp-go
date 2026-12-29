@@ -12,6 +12,33 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
+  go-scraper:
+    image: golang:1.27
+    container_name: go_scraper
+    working_dir: /app
+    command: ["go", "run", "./cmd/scraper"]
+    depends_on:
+      - postgres
+    volumes:
+      - ./:/app
+    environment:
+      - dry-run=${DRY_RUN:-}
+      - workers=${WORKERS:-}
+      - timeout=${TIMEOUT:-}
+      - sitesPath=${SITES_PATH:-}
+      - db=${DB:-}
+      - verbose=${VERBOSE:-}
+  go-api:
+    image: golang:1.27
+    container_name: go_api
+    working_dir: /app
+    command: ["go", "run", "./cmd/api"]
+    depends_on:
+      - postgres
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./:/app
 
 volumes:
  pgdata:
