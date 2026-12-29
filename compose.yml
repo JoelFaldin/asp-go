@@ -12,6 +12,15 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
+  go-scraper:
+    image: golang:1.27
+    container_name: go_scraper
+    working_dir: /app
+    command: ["go", "run", "./cmd/scraper"]
+    depends_on:
+      - postgres
+    volumes:
+      - ./:/app
 
 volumes:
  pgdata:
